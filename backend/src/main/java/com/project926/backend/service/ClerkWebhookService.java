@@ -63,7 +63,21 @@ public class ClerkWebhookService {
     private void handleUpsert(ClerkUserData data) {
         String email = resolvePrimaryEmail(data);
         String role = resolveRole(data);
-        profileRepository.upsertFromClerk(data.id(), email, data.firstName(), data.lastName(), role);
+        int updated = profileRepository.updateProfileIdByEmail(data.id(), email);
+        if (updated > 0) {
+            log.info("[clerk-webhook] Updated existing profile ID for email {} to {}", email, data.id());
+        } else {
+            log.info("[clerk-webhook] No existing profile found for email {}", email);
+        }
+
+        profileRepository.upsertFromClerk(
+                data.id(),
+                email,
+                data.firstName(),
+                data.lastName(),
+                role
+        );
+
         log.info("[clerk-webhook] Upserted profile {} (role={})", data.id(), role);
     }
 
