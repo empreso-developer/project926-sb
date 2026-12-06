@@ -77,7 +77,11 @@ public interface ProfileRepository extends JpaRepository<Profile, String> {
     @Query("DELETE FROM Profile p WHERE p.id = :id")
     int deleteByIdSafe(@Param("id") String id);
 
-    @Modifying
-    @Query(value = """UPDATE profiles SET id = :newId WHERE email = :email AND id <> :newId""", nativeQuery = true)
-    int updateProfileIdByEmail(@Param("newId") String newId, @Param("email") String email);
+        @Modifying
+        @Transactional
+        @Query(value = "UPDATE profiles SET id = :newId WHERE email = :email AND id <> :newId", nativeQuery = true)
+        int updateProfileIdByEmail(
+                @Param("newId") String newId,
+                @Param("email") String email
+        );
 }
