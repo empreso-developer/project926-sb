@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Calendar, MapPin, Shield, Ticket, Users, Check, X, Trash2, ArrowUpRight } from 'lucide-react';
+import { Calendar, MapPin, Shield, Ticket, Users, Check, X, Trash2, ArrowUpRight, User2} from 'lucide-react';
 import { auth } from '@clerk/nextjs/server';
 import { backendFetch } from '@/lib/backend/client';
 import { Card } from '@/components/ui/card';
@@ -213,6 +213,13 @@ export default async function AdminDashboard() {
                           title="View event"
                         >
                           <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                        <Link
+                          href={`/p/dashboard/organizer/events/${e.id}/attendees`}
+                          className="rounded-md p-2 hover:bg-muted transition-colors"
+                          title="View event"
+                        >
+                          <User2 className="h-4 w-4" />
                         </Link>
 
                         <AdminEventActions eventId={e.id} compact />

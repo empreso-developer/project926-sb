@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, QrCode, Search, Ticket, UserCheck, Users } from 'lucide-react';
+import { ArrowLeft, IndianRupee, QrCode, Search, Ticket, UserCheck, Users } from 'lucide-react';
 import { backendFetch, BackendApiError } from '@/lib/backend/client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -95,6 +95,10 @@ export default async function AttendeesPage({ params, searchParams }: AttendeesP
   const { total_sold: totalSold, checked_in_qty: checkedInQty, not_checked_in_qty: notCheckedInQty, check_in_rate: checkInRate } = attendeeData.stats;
   const rows = attendeeData.attendees;
   const totalPages = Math.max(1, attendeeData.total_pages);
+  const totalAmount = rows.reduce(
+    (sum, attendee) => sum + attendee.total_amount,
+    0
+  );
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -142,6 +146,12 @@ export default async function AttendeesPage({ params, searchParams }: AttendeesP
           { label: 'Checked in', value: checkedInQty, icon: UserCheck },
           { label: 'Not checked in', value: notCheckedInQty, icon: Users },
           { label: 'Check-in rate', value: `${checkInRate.toFixed(1)}%`, icon: UserCheck },
+          { label: 'Total Amount', 
+              value: `₹${totalAmount.toLocaleString('en-IN', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2 })}`,
+              icon: IndianRupee 
+          },
         ].map(({ label, value, icon: Icon }) => (
           <Card key={label} className="p-5 shadow-soft">
             <div className="flex items-center justify-between">
