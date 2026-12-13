@@ -95,36 +95,28 @@ export default async function AttendeesPage({ params, searchParams }: AttendeesP
   const { total_sold: totalSold, checked_in_qty: checkedInQty, not_checked_in_qty: notCheckedInQty, check_in_rate: checkInRate } = attendeeData.stats;
   const rows = attendeeData.attendees;
   const totalPages = Math.max(1, attendeeData.total_pages);
-  const totalAmount = rows.reduce(
-    (sum, attendee) => sum + attendee.total_amount,
-    0
+  const allPages = await Promise.all(
+    Array.from(
+      { length: attendeeData.total_pages },
+      (_, i) => i + 1
+    ).map(async (pageNumber) => {
+      const pageQs = new URLSearchParams({
+        page: String(pageNumber),
+      });
+
+      if (filter !== 'all') pageQs.set('filter', filter);
+      if (search) pageQs.set('q', search);
+
+      const data = await backendFetch<AttendeeListResponse>(
+        `/api/v1/organizer/events/${eventId}/attendees?${pageQs.toString()}`
+      );
+
+      return data.attendees;
+    })
   );
-  let overallAmount = totalAmount;
-  if (attendeeData.total_pages > 1) {
-    const remainingPages = await Promise.all(
-      Array.from(
-        { length: attendeeData.total_pages - 1 },
-        (_, i) => i + 2
-      ).map(async (pageNumber) => {
-        const pageQs = new URLSearchParams({
-          page: String(pageNumber),
-        });
-
-        if (filter !== 'all') pageQs.set('filter', filter);
-        if (search) pageQs.set('q', search);
-
-        const data = await backendFetch<AttendeeListResponse>(
-          `/api/v1/organizer/events/${eventId}/attendees?${pageQs.toString()}`
-        );
-
-        return data.attendees;
-      })
-    );
-
-    overallAmount += remainingPages
-      .flat()
-      .reduce((sum, attendee) => sum + attendee.total_amount, 0);
-  }
+  const overallAmount = allPages
+    .flat()
+    .reduce((sum, attendee) => sum + attendee.total_amount, 0);
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
