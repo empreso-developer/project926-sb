@@ -99,6 +99,32 @@ export default async function AttendeesPage({ params, searchParams }: AttendeesP
     (sum, attendee) => sum + attendee.total_amount,
     0
   );
+  let overallAmount = totalAmount;
+  if (attendeeData.total_pages > 1) {
+    const remainingPages = await Promise.all(
+      Array.from(
+        { length: attendeeData.total_pages - 1 },
+        (_, i) => i + 2
+      ).map(async (pageNumber) => {
+        const pageQs = new URLSearchParams({
+          page: String(pageNumber),
+        });
+
+        if (filter !== 'all') pageQs.set('filter', filter);
+        if (search) pageQs.set('q', search);
+
+        const data = await backendFetch<AttendeeListResponse>(
+          `/api/v1/organizer/events/${eventId}/attendees?${pageQs.toString()}`
+        );
+
+        return data.attendees;
+      })
+    );
+
+    overallAmount += remainingPages
+      .flat()
+      .reduce((sum, attendee) => sum + attendee.total_amount, 0);
+  }
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -147,7 +173,7 @@ export default async function AttendeesPage({ params, searchParams }: AttendeesP
           { label: 'Not checked in', value: notCheckedInQty, icon: Users },
           { label: 'Check-in rate', value: `${checkInRate.toFixed(1)}%`, icon: UserCheck },
           { label: 'Total Amount', 
-              value: `₹${totalAmount.toLocaleString('en-IN', {
+              value: `₹${overallAmount.toLocaleString('en-IN', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2 })}`,
               icon: IndianRupee 
